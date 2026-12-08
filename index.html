@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Buddy</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <h1>🎓 AI Study Buddy</h1>
+        <p>Your personal AI-powered study assistant</p>
+    </header>
+
+    <nav>
+        <button id="home-tab" class="active">Create Quiz</button>
+        <button id="saved-tab">Saved Quizzes</button>
+    </nav>
+
+    <main>
+
+        <!-- CREATE QUIZ -->
+        <section id="home-section">
+
+            <div class="card">
+                <h2>Turn Your Notes Into a Quiz</h2>
+                <p>Paste your class notes and let AI create five questions.</p>
+
+                <label for="title">Quiz Title</label>
+                <input id="title" type="text"
+                       placeholder="Example: AWS Introduction">
+
+                <label for="notes">Class Notes</label>
+                <textarea id="notes"
+                          placeholder="Paste your class notes here..."></textarea>
+
+                <button id="generate">Generate Quiz ✨</button>
+
+                <p id="message"></p>
+            </div>
+
+            <div id="quiz-area" class="hidden">
+                <h2>Your Quiz</h2>
+                <div id="questions"></div>
+                <button id="submit-quiz">Submit Answers</button>
+                <div id="results"></div>
+            </div>
+
+        </section>
+
+        <!-- SAVED QUIZZES -->
+        <section id="saved-section" class="hidden">
+
+            <h2>Previously Saved Quizzes</h2>
+
+            <button id="refresh">Refresh Quizzes</button>
+
+            <div id="saved-quizzes"></div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>AI Study Buddy | AWS Final Project</p>
+        <p>Powered by Amazon Bedrock</p>
+    </footer>
+
+</body>
+</html>
