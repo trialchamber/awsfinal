@@ -1,0 +1,163 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f5fb;
+    color: #252b42;
+}
+
+header {
+    background: linear-gradient(120deg, #292e68, #635bdb);
+    color: white;
+    text-align: center;
+    padding: 35px 20px;
+}
+
+header h1 {
+    margin: 0;
+}
+
+header p {
+    color: #dedcff;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    padding: 20px;
+    background: white;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 20px;
+    background: #635bdb;
+    color: white;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #4942b5;
+}
+
+nav button {
+    background: #e9e9f5;
+    color: #252b42;
+}
+
+nav button.active {
+    background: #635bdb;
+    color: white;
+}
+
+main {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.card, .question, .saved-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 15px #0000000b;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 20px 0 8px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d9dbea;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+textarea {
+    min-height: 180px;
+    resize: vertical;
+}
+
+#generate {
+    margin-top: 20px;
+    width: 100%;
+}
+
+.question h3 {
+    font-size: 16px;
+}
+
+.choice {
+    display: block;
+    padding: 10px;
+    margin: 8px 0;
+    background: #f5f5fb;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.choice input {
+    width: auto;
+    margin-right: 10px;
+}
+
+.correct {
+    background: #d9f5e8;
+}
+
+.incorrect {
+    background: #ffe1e1;
+}
+
+#results {
+    margin-top: 20px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.hidden {
+    display: none;
+}
+
+#message {
+    text-align: center;
+    color: #635bdb;
+    margin-top: 15px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #858ca1;
+    font-size: 13px;
+}
+
+.saved-card h3 {
+    margin-top: 0;
+}
+
+@media (max-width: 600px) {
+    main {
+        margin: 20px auto;
+    }
+
+    .card {
+        padding: 18px;
+    }
+
+    nav {
+        gap: 8px;
+    }
+}
