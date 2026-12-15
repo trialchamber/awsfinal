@@ -25,7 +25,7 @@
   input:focus, textarea:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
   textarea { min-height: 220px; resize: vertical; }
   label { font-size: 13px; font-weight: 600; color: var(--muted); display: block; margin: 0 0 6px; }
-
+ 
   header { background: linear-gradient(120deg, #312e81, #4f46e5 55%, #7c3aed); color: #fff; }
   .top { max-width: 1180px; margin: 0 auto; padding: 22px 24px 18px; display: flex;
          align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -38,19 +38,8 @@
           color: #fff; font-size: 13px; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: #fbbf24; }
   .pill.ok .dot { background: #34d399; } .pill.bad .dot { background: #f87171; }
-
-  .pipeline { max-width: 1180px; margin: 0 auto; padding: 0 24px 22px; display: flex; gap: 8px;
-              align-items: center; flex-wrap: wrap; }
-  .step { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 10px;
-          background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); font-size: 13px;
-          color: rgba(255,255,255,.85); transition: .25s; }
-  .step small { display: block; font-size: 11px; opacity: .75; }
-  .step.active { background: #fff; color: var(--brand); border-color: #fff; animation: pulse 1s infinite; }
-  .step.done { background: rgba(52,211,153,.25); border-color: rgba(52,211,153,.6); color: #fff; }
-  .step.idle { opacity: .5; }
-  .arrow { color: rgba(255,255,255,.6); }
-  @keyframes pulse { 50% { box-shadow: 0 0 0 5px rgba(255,255,255,.25); } }
-
+ 
+ 
   main { max-width: 1180px; margin: 24px auto 60px; padding: 0 24px; display: grid; gap: 22px;
          grid-template-columns: 1fr 1.15fr; }
   .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
@@ -61,13 +50,13 @@
   .between { justify-content: space-between; }
   .count { font-size: 12px; color: var(--muted); }
   .full { grid-column: 1 / -1; }
-
+ 
   .connect { border: 2px dashed #c7cbf5; background: var(--brand-soft); }
   .msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 14px; display: none; }
   .msg.show { display: block; }
   .msg.err { background: var(--bad-soft); color: var(--bad); }
   .msg.info { background: var(--brand-soft); color: var(--brand); }
-
+ 
   .empty { text-align: center; color: var(--muted); padding: 50px 20px; border: 1px dashed var(--line);
            border-radius: 12px; }
   .empty div { font-size: 36px; margin-bottom: 6px; }
@@ -85,12 +74,12 @@
   .meta { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
   .tag { font-size: 12px; background: #f1f2f8; color: var(--muted); border-radius: 999px; padding: 4px 10px; }
   .tag b { color: var(--ink); font-weight: 600; }
-
+ 
   .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5);
              border-top-color: #fff; animation: spin .7s linear infinite; display: inline-block;
              vertical-align: -3px; margin-right: 6px; }
   @keyframes spin { to { transform: rotate(360deg); } }
-
+ 
   .saved-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
   .saved { text-align: left; border-radius: 12px; padding: 14px; background: #fff; }
   .saved:hover { border-color: var(--brand); box-shadow: 0 4px 16px rgba(79,70,229,.12); }
@@ -99,7 +88,7 @@
   .saved .preview { margin: 8px 0; font-size: 14px; color: var(--ink); display: -webkit-box;
                     -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .saved .when { font-size: 12px; color: var(--muted); }
-
+ 
   details.inspector summary { cursor: pointer; font-weight: 600; }
   .http { display: flex; gap: 8px; align-items: center; margin: 12px 0 8px; font-family: Consolas, monospace;
           font-size: 13px; flex-wrap: wrap; }
@@ -110,7 +99,7 @@
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   pre { margin: 0; background: #0f1222; color: #d5d9f2; border-radius: 10px; padding: 12px; font-size: 12px;
         max-height: 280px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
-
+ 
   .present { position: fixed; inset: 0; background: linear-gradient(140deg, #1e1b4b, #312e81 60%, #4c1d95);
              color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center;
              padding: 40px; text-align: center; z-index: 10; }
@@ -127,12 +116,12 @@
                     padding: 12px 22px; font-size: 16px; }
   .present .hint { position: absolute; bottom: 18px; opacity: .55; font-size: 13px; }
   .present .x { position: absolute; top: 18px; right: 18px; }
-
+ 
   @media (max-width: 900px) { main { grid-template-columns: 1fr; } .cols { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-
+ 
 <header>
   <div class="top">
     <div class="logo">&#128218;</div>
@@ -144,15 +133,8 @@
       <span class="dot"></span><span id="pillText">Not connected</span>
     </button>
   </div>
-  <div class="pipeline" aria-label="How a request travels through AWS">
-    <div class="step idle" data-step="web">&#128187; Web page<small>this page</small></div><span class="arrow">&rarr;</span>
-    <div class="step idle" data-step="api">&#128682; API Gateway<small>POST /notes &middot; GET /quizzes</small></div><span class="arrow">&rarr;</span>
-    <div class="step idle" data-step="lambda">&#9881;&#65039; Lambda<small>Python code</small></div><span class="arrow">&rarr;</span>
-    <div class="step idle" data-step="ai">&#129302; Bedrock<small>Nova Micro AI</small></div><span class="arrow">&rarr;</span>
-    <div class="step idle" data-step="db">&#128451;&#65039; DynamoDB<small>saved quizzes</small></div>
-  </div>
 </header>
-
+ 
 <main>
   <!-- Connect box: shown until an API URL is saved -->
   <section class="card connect full" id="connectCard" hidden>
@@ -165,7 +147,7 @@
     </div>
     <div class="msg" id="connectMsg"></div>
   </section>
-
+ 
   <!-- Left: notes in -->
   <section class="card">
     <h2>1. Your class notes</h2>
@@ -181,7 +163,7 @@
     </div>
     <div class="msg" id="genMsg"></div>
   </section>
-
+ 
   <!-- Right: quiz out -->
   <section class="card">
     <div class="row between">
@@ -191,7 +173,7 @@
     <div id="quiz"><div class="empty"><div>&#10024;</div>Paste notes and click <b>Generate 5 questions</b>.</div></div>
     <div class="meta" id="quizMeta"></div>
   </section>
-
+ 
   <!-- Saved quizzes from DynamoDB -->
   <section class="card full">
     <div class="row between">
@@ -200,7 +182,7 @@
     </div>
     <div id="saved"><div class="empty">No quizzes loaded yet.</div></div>
   </section>
-
+ 
   <!-- Raw HTTP request/response, for explaining the API in class -->
   <section class="card full">
     <details class="inspector" id="inspector">
@@ -209,7 +191,7 @@
     </details>
   </section>
 </main>
-
+ 
 <!-- Full-screen mode for quizzing the audience -->
 <div class="present" id="present">
   <button class="x" onclick="closePresent()">&#10005; Exit</button>
@@ -223,14 +205,14 @@
   </div>
   <div class="hint">Space = reveal &middot; arrow keys = move &middot; Esc = exit</div>
 </div>
-
+ 
 <script>
 /* ------------------------------------------------------------------
    SETTINGS: the address of your API (from CloudFormation Outputs).
    You can paste it here, or use the Connect box on the page.
 ------------------------------------------------------------------ */
 let API_URL = "";
-
+ 
 const SAMPLE = {
   subject: "Cloud Computing",
   notes: "An API (Application Programming Interface) is a set of rules that lets two software applications communicate. " +
@@ -241,11 +223,11 @@ const SAMPLE = {
     "Amazon DynamoDB is a NoSQL database that stores items by a partition key. " +
     "Amazon Bedrock gives access to foundation models, large AI models trained on huge amounts of data, through a single API."
 };
-
+ 
 let current = null;      // quiz shown on screen
 let pIndex = 0;          // current question in present mode
 const $ = id => document.getElementById(id);
-
+ 
 /* ---------- Connection ---------- */
 function loadApi() {
   const fromLink = new URLSearchParams(location.search).get("api");
@@ -274,7 +256,7 @@ async function checkConnection() {
   return ok;
 }
 function setPill(text, cls) { $("pillText").textContent = text; $("pill").className = "pill " + cls; }
-
+ 
 /* ---------- Talking to the API ---------- */
 // One place that sends every request and records it for the inspector.
 async function callApi(method, path, body) {
@@ -294,7 +276,7 @@ async function callApi(method, path, body) {
   showInspector(method, url, status, Math.round(performance.now() - started), body, data);
   return { ok: status >= 200 && status < 300, status, data };
 }
-
+ 
 // POST /notes -> Lambda -> Bedrock -> DynamoDB
 async function generateQuiz() {
   if (!API_URL) { toggleConnect(true); return; }
@@ -303,32 +285,27 @@ async function generateQuiz() {
   if (notes.length < 20) { note("genMsg", "Paste at least a few sentences of notes first.", "err"); return; }
   note("genMsg", "");
   busy(true);
-  pipeline(["web", "api", "lambda", "ai"], "active");
   const r = await callApi("POST", "/notes", { notes, subject });
   busy(false);
   if (!r.ok) {
-    pipeline([], "");
     note("genMsg", r.data.error || ("Request failed (" + r.status + ")"), "err");
     return;
   }
-  pipeline(["web", "api", "lambda", "ai", "db"], "done");
   showQuiz(r.data, true);
   loadQuizzes(true);
 }
-
+ 
 // GET /quizzes -> Lambda -> DynamoDB
 async function loadQuizzes(quiet) {
   if (!API_URL) { toggleConnect(true); return false; }
   $("loadBtn").disabled = true;
-  if (!quiet) pipeline(["web", "api", "lambda", "db"], "active");
   const r = await callApi("GET", "/quizzes");
   $("loadBtn").disabled = false;
-  if (!r.ok || !Array.isArray(r.data)) { if (!quiet) pipeline([], ""); return false; }
-  if (!quiet) pipeline(["web", "api", "lambda", "db"], "done");
+  if (!r.ok || !Array.isArray(r.data)) return false;
   renderSaved(r.data);
   return true;
 }
-
+ 
 /* ---------- Drawing the page ---------- */
 function showQuiz(quiz, fresh) {
   current = quiz;
@@ -401,7 +378,7 @@ function showInspector(method, url, status, ms, body, data) {
   box.querySelector(".req").textContent = body ? JSON.stringify(body, null, 2) : "(none: GET requests have no body)";
   box.querySelector(".res").textContent = JSON.stringify(data, null, 2);
 }
-
+ 
 /* ---------- Present mode (quiz the audience) ---------- */
 function openPresent() {
   if (!current) return;
@@ -425,7 +402,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") step(-1);
   if (e.key === " ") { e.preventDefault(); document.activeElement.blur(); revealPresent(); }
 });
-
+ 
 /* ---------- Small helpers ---------- */
 function busy(on) {
   const b = $("genBtn");
@@ -433,17 +410,13 @@ function busy(on) {
   b.innerHTML = on ? '<span class="spinner"></span>AI is writing questions...' : "Generate 5 questions";
 }
 function note(id, text, kind) { const m = $(id); m.textContent = text; m.className = "msg" + (text ? " show " + kind : ""); }
-function pipeline(steps, state) {
-  document.querySelectorAll(".step").forEach(s => {
-    s.className = "step " + (steps.includes(s.dataset.step) ? state : "idle");
-  });
-}
 function useSample() { $("subject").value = SAMPLE.subject; $("notes").value = SAMPLE.notes; updateCount(); }
 function updateCount() { $("count").textContent = $("notes").value.length.toLocaleString() + " / 15,000"; }
 $("notes").addEventListener("input", updateCount);
 $("apiInput").addEventListener("keydown", e => { if (e.key === "Enter") saveApi(); });
-
+ 
 loadApi();
 </script>
 </body>
 </html>
+ 
