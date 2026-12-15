@@ -1,0 +1,216 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  AI Study Buddy - turns class notes into 5 AI-written quiz questions.
+  Creates a DynamoDB table, a Lambda function, an IAM role and an HTTP API
+  with two routes: POST /notes and GET /quizzes.
+
+Parameters:
+  ModelId:
+    Type: String
+    Default: amazon.nova-micro-v1:0
+    Description: Bedrock model that writes the questions.
+  ExistingRoleArn:
+    Type: String
+    Default: ""
+    Description: >
+      Leave EMPTY on a normal AWS account. On an AWS Academy Learner Lab,
+      paste the ARN of LabRole here (IAM > Roles > LabRole > ARN).
+
+Conditions:
+  CreateRole: !Equals [!Ref ExistingRoleArn, ""]
+
+Resources:
+  # ---------- Database: one item per quiz ----------
+  QuizTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-Quizzes"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: quizId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: quizId
+          KeyType: HASH
+
+  # ---------- Permissions: what Lambda is allowed to touch ----------
+  FunctionRole:
+    Type: AWS::IAM::Role
+    Condition: CreateRole
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: StudyBuddyAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource:
+                  - !Sub "arn:aws:bedrock:*::foundation-model/${ModelId}"
+                  - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*"
+              - Effect: Allow
+                Action: [dynamodb:PutItem, dynamodb:Scan]
+                Resource: !GetAtt QuizTable.Arn
+
+  # ---------- Backend code ----------
+  QuizFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-Function"
+      Runtime: python3.12
+      Handler: index.lambda_handler
+      Timeout: 30
+      MemorySize: 256
+      Role: !If [CreateRole, !GetAtt FunctionRole.Arn, !Ref ExistingRoleArn]
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref QuizTable
+          MODEL_ID: !Ref ModelId
+      Code:
+        ZipFile: |
+          import base64
+          import json
+          import os
+          import time
+          import uuid
+          from datetime import datetime, timezone
+          from decimal import Decimal
+          import boto3
+          bedrock = boto3.client('bedrock-runtime')
+          table = boto3.resource('dynamodb').Table(os.environ.get('TABLE_NAME', 'StudyBuddyQuizzes'))
+          MODEL_ID = os.environ.get('MODEL_ID', 'amazon.nova-micro-v1:0')
+          SYSTEM = 'You are a study assistant. Write exactly 5 quiz questions that test the most important ideas in the student\'s notes, each with a short correct answer. Use only facts found in the notes. Reply with ONLY JSON in this form: [{"question": "...", "answer": "..."}]'
+
+          def to_json(value):
+           if isinstance(value, Decimal):
+            return int(value) if value % 1 == 0 else float(value)
+           raise TypeError(type(value).__name__)
+
+          def reply(status, data):
+           return {'statusCode': status, 'headers': {'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'}, 'body': json.dumps(data, default=to_json)}
+
+          def read_questions(ai_text):
+           try:
+            items = json.loads(ai_text[ai_text.index('['):ai_text.rindex(']') + 1])
+           except ValueError:
+            return None
+           quiz = []
+           for item in items:
+            if isinstance(item, dict) and str(item.get('question', '')).strip():
+             quiz.append({'question': str(item['question']).strip(), 'answer': str(item.get('answer', '')).strip()})
+           return quiz[:5] if len(quiz) >= 5 else None
+
+          def make_quiz(event):
+           raw = event.get('body') or '{}'
+           if event.get('isBase64Encoded'):
+            raw = base64.b64decode(raw).decode('utf-8')
+           body = json.loads(raw)
+           notes = str(body.get('notes', '')).strip()
+           subject = str(body.get('subject', '')).strip()[:60] or 'General'
+           if len(notes) < 20:
+            return reply(400, {'error': 'Please paste at least a few sentences of notes.'})
+           if len(notes) > 15000:
+            return reply(400, {'error': 'Notes are too long (max 15,000 characters).'})
+           started = time.time()
+           try:
+            result = bedrock.converse(modelId=MODEL_ID, system=[{'text': SYSTEM}], messages=[{'role': 'user', 'content': [{'text': 'Class notes:\n' + notes}]}], inferenceConfig={'maxTokens': 1000, 'temperature': 0.3})
+           except Exception as err:
+            print('Bedrock error:', repr(err))
+            return reply(502, {'error': 'AI request failed: ' + type(err).__name__})
+           ai_text = result['output']['message']['content'][0]['text']
+           questions = read_questions(ai_text)
+           if not questions:
+            print('Unusable AI answer:', ai_text)
+            return reply(502, {'error': 'The AI did not return 5 questions. Try again.'})
+           usage = result.get('usage', {})
+           quiz = {'quizId': str(uuid.uuid4()), 'createdAt': datetime.now(timezone.utc).isoformat(), 'subject': subject, 'notes': notes, 'questions': questions, 'modelId': MODEL_ID, 'inputTokens': usage.get('inputTokens', 0), 'outputTokens': usage.get('outputTokens', 0), 'aiMs': int((time.time() - started) * 1000)}
+           table.put_item(Item=quiz)
+           return reply(201, quiz)
+
+          def list_quizzes():
+           items = table.scan().get('Items', [])
+           items.sort(key=lambda q: q.get('createdAt', ''), reverse=True)
+           return reply(200, items)
+
+          def lambda_handler(event, context):
+           method = event.get('requestContext', {}).get('http', {}).get('method', '')
+           path = event.get('rawPath', '')
+           try:
+            if method == 'POST' and path == '/notes':
+             return make_quiz(event)
+            if method == 'GET' and path == '/quizzes':
+             return list_quizzes()
+            return reply(404, {'error': 'No endpoint for ' + method + ' ' + path})
+           except Exception as err:
+            print('Server error:', repr(err))
+            return reply(500, {'error': 'Server error: ' + type(err).__name__})
+
+  # ---------- API: the front door ----------
+  HttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub "${AWS::StackName}-API"
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type]
+
+  LambdaIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref HttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt QuizFunction.Arn
+      PayloadFormatVersion: "2.0"
+
+  PostNotesRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: POST /notes
+      Target: !Sub "integrations/${LambdaIntegration}"
+
+  GetQuizzesRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: GET /quizzes
+      Target: !Sub "integrations/${LambdaIntegration}"
+
+  DefaultStage:
+    Type: AWS::ApiGatewayV2::Stage
+    DependsOn: [PostNotesRoute, GetQuizzesRoute]
+    Properties:
+      ApiId: !Ref HttpApi
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 5
+
+  # Lets API Gateway (and only this API) run the Lambda function
+  ApiInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref QuizFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*"
+
+Outputs:
+  ApiUrl:
+    Description: Paste this into the web page's Connect box
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  TableName:
+    Value: !Ref QuizTable
+  FunctionName:
+    Value: !Ref QuizFunction
